@@ -261,11 +261,16 @@ jobs:
       - name: Release on GitHub
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
         with:
+          draft: True
           body_path: release-notes.md
           files: |
             dist/*.tar.gz
             dist/*.whl
           prerelease: ${{ steps.check_prerelease.outputs.prerelease }}
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "${GITHUB_REF#refs/tags/}" --draft=false --repo "${GITHUB_REPOSITORY}"
       - name: Delete old pre-releases and their tags
         env:
           GH_TOKEN: ${{ github.token }}
