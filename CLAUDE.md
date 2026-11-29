@@ -23,8 +23,8 @@ Before finishing a change, run `ruff format`, `lint.sh` and `pytest`, in this or
 
 ## Rules
 
-- **No breaking changes** to anything without a `_` prefix (classes, methods, signatures, return values, constants,
-  exceptions, enum members, behavior that worked before)
+- **No breaking changes** to anything without a `_` prefix (classes, methods, signatures, return values, types,
+  constants, exceptions, enum members, behavior that worked before)
   - **only** when the user explicitly allows it, then as a major release, otherwise always find a compatible way
   - allowed: renames with the old name as alias that raises a `DeprecationWarning` (note it in the changelog), new
     optional parameters whose default keeps the old behavior, turning a crash (uncaught built-in or `aiohttp`
@@ -48,7 +48,8 @@ Before finishing a change, run `ruff format`, `lint.sh` and `pytest`, in this or
 - `Enum` for a fixed set of values (modes, states, types, values of the Web HMI), never loose strings or ints
   for them
   - not for open values (names, IDs, numbers) or a one-off choice in a signature (`Literal`)
-- Parameters: options keyword-only (after `*`), `/` only for `_`-prefixed helpers, never in public methods
+- Parameters: main parameters positional-or-keyword, options keyword-only (after `*`), `/` only for `_`-prefixed
+  helpers, never in public methods
   - new code only, adding `*` or `/` to an existing public method is a breaking change
 - Credentials, tokens and serial numbers never in log or exception messages
 - Every request has a timeout (`API_DEFAULT_TIMEOUT`), also with a passed session
@@ -60,6 +61,7 @@ Before finishing a change, run `ruff format`, `lint.sh` and `pytest`, in this or
   - update the end year when editing a file, a single year while it equals the start year
 - NumPy-style docstrings everywhere, also in tests
 - No inline lint/type suppressions, no new ones in the config, no `# pragma: no cover`, fix or test the code
+- New public names are exported in the package `__init__.py` (`__all__`)
 - No real hosts, serial numbers or customer data, use placeholders like `"mocked-host"`
 - Test controller: host and login in `.env` (`KEBA_HOST`, `KEBA_USER`, `KEBA_PASS`, git-ignored)
   - **only** read-only requests, small batches (≤ 10 variables with `attr`), certificate check on
@@ -115,7 +117,8 @@ Before finishing a change, run `ruff format`, `lint.sh` and `pytest`, in this or
 - All errors are raised as `APIError` or a subclass, never as a raw `aiohttp` or built-in exception
   - except programming errors in the endpoint definitions (e.g. a `message_id` without the device index of the path)
   - the responses of the Web HMI always have the expected shape, no extra checks of their structure
-- Constants always in `constants.py`, also the module-private ones (`_` prefix)
+- Constants always in `constants.py`
+  - except module-private ones (`_` prefix), otherwise they would become public API
 - Class member order: `__init__`, dunder methods, properties, public methods grouped by topic, helpers directly
   below their first caller
   - applies to new methods, existing ones only moved when asked
