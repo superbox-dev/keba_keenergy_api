@@ -90,8 +90,9 @@ jobs:
   security:
     name: Audit packages
     runs-on: ubuntu-latest
-    # The push of the branch already audits the tagged commit, a finding does not fail the release.
-    if: github.ref_type != 'tag'
+    # New findings come without a change of the code, so only the nightly run audits the packages and pushes,
+    # pull requests and releases do not fail because of them.
+    if: github.event_name == 'schedule'
     needs: configure
     strategy:
       fail-fast: False
