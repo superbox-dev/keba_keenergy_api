@@ -90,6 +90,8 @@ jobs:
   security:
     name: Audit packages
     runs-on: ubuntu-latest
+    # The push of the branch already audits the tagged commit, a finding does not fail the release.
+    if: github.ref_type != 'tag'
     needs: configure
     strategy:
       fail-fast: False
