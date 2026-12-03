@@ -90,9 +90,8 @@ jobs:
   security:
     name: Audit packages
     runs-on: ubuntu-latest
-    # New findings come without a change of the code, so only the nightly run audits the packages and pushes,
-    # pull requests and releases do not fail because of them.
-    if: github.event_name == 'schedule'
+    # New findings come without a change of the code, so only the nightly run fails because of them. Pushes,
+    # pull requests and releases show them in the log of the step.
     needs: configure
     strategy:
       fail-fast: False
@@ -108,9 +107,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Audit python packages
+        continue-on-error: ${{ github.event_name != 'schedule' }}
         run: uv audit
       - name: Audit npm packages
         if: strategy.job-index == 0
+        continue-on-error: ${{ github.event_name != 'schedule' }}
         working-directory: website
         run: npm audit --omit=dev --audit-level=high
 
