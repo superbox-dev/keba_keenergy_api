@@ -203,8 +203,8 @@ Permanent and very frequent writing of values reduces the lifetime of the built-
 ## Message ids
 
 Many sensors and components have a message id (`state.msgId`), the endpoint has an `EndpointDefinition.message_id`.
-`read(..., message_ids=True)` reads them with the values in the same request and sets `Reading.message_id`
-with the raw `value` and the `kind`, the same way the Web HMI handles them:
+`read(..., message_ids=True)` reads them in the same request. It sets `Reading.message_id` with the raw `value` and
+the `kind`, like the Web HMI:
 
 | Message id      | `MessageIdKind` | Meaning                                          |
 |-----------------|-----------------|--------------------------------------------------|
@@ -247,14 +247,15 @@ device has 7 days with 3 blocks, each with a start and a stop.
 
 - `WeekTimerType.HEATING_CIRCUIT_HEATING` and `HEATING_CIRCUIT_COOLING`: the timers of the heating circuits
 - `WeekTimerType.DHW_TANK`: the timer of the DHW tanks (the buffer tanks have none)
-- `get_week_timers()` reads the timers of the given device numbers with one request (the first device is 1, like
-  `Reading.device_number`), `set_week_timers()` writes the timers of the devices given by number with one request
-- `set_week_timers()` only writes the given days and blocks: a `WeekTimer` can have any days and a day 1 to 3
-  blocks, written from the first one, the following blocks of the day keep their value
+- `get_week_timers()` reads and `set_week_timers()` writes the timers of the given device numbers with one request,
+  the first device is 1 like `Reading.device_number`
+- `set_week_timers()` only writes the given days and blocks. A `WeekTimer` can have any days, a day has 1 to 3 blocks
+  from the first one, the following blocks keep their value
 - the numbers are always given, the number of installed devices is not read (see `get_device_counts()`), a device that
   is not installed raises an `UnsupportedVariableError`
-- the days are in the order of the Web HMI (`WeekDay.SUNDAY` first), start and stop are `int` seconds since
-  midnight (`21600` is `06:00`) and the stop can be `24:00` (`86400`), an unused block has the same start and stop (`0`)
+- the days are in the order of the Web HMI, `WeekDay.SUNDAY` first
+- start and stop are `int` seconds since midnight (`21600` is `06:00`), the stop can be `24:00` (`86400`), an unused
+  block has the same start and stop (`0`)
 
 ```python
 timers = await client.get_week_timers(WeekTimerType.HEATING_CIRCUIT_HEATING, [1, 2])

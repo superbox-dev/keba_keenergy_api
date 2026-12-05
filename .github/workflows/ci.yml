@@ -35,7 +35,7 @@ jobs:
         run: echo "environments=$(jq -c . < ./.github/environments.json)" >> $GITHUB_OUTPUT
 
   code-analysis:
-    name: Code analysis using Python ${{ matrix.python-version }}
+    name: Code analysis
     runs-on: ubuntu-latest
     if: github.event_name != 'schedule'
     needs: configure
@@ -62,6 +62,8 @@ jobs:
         run: uv run yamllint $(git ls-files '*.yml' '*.yaml')
       - name: Lint Markdown files
         run: uv run rumdl check $(git ls-files '*.md')
+      - name: Check files against .editorconfig
+        run: uv run prek run editorconfig-checker --all-files
 
   documentation:
     name: Documentation
@@ -86,8 +88,10 @@ jobs:
         run: ./scripts/docs.sh
 
   security:
-    name: Audit packages using Python ${{ matrix.python-version }}
+    name: Audit packages
     runs-on: ubuntu-latest
+    # New findings come without a change of the code, so only the nightly run fails because of them. Pushes,
+    # pull requests and releases show them in the log of the step.
     needs: configure
     strategy:
       fail-fast: False
@@ -103,14 +107,16 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Audit python packages
+        continue-on-error: ${{ github.event_name != 'schedule' }}
         run: uv audit
       - name: Audit npm packages
         if: strategy.job-index == 0
+        continue-on-error: ${{ github.event_name != 'schedule' }}
         working-directory: website
         run: npm audit --omit=dev --audit-level=high
 
   tests:
-    name: Tests using Python ${{ matrix.python-version }}
+    name: Tests
     runs-on: ubuntu-latest
     if: github.event_name != 'schedule'
     needs: configure
@@ -215,6 +221,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: False
+      - name: Check release metadata
+        run: ./scripts/check-release.sh "${GITHUB_REF_NAME}"
       - name: Download files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
@@ -257,11 +265,16 @@ jobs:
       - name: Release on GitHub
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3  # v3.0.4
         with:
+          draft: True
           body_path: release-notes.md
           files: |
             dist/*.tar.gz
             dist/*.whl
           prerelease: ${{ steps.check_prerelease.outputs.prerelease }}
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "${GITHUB_REF#refs/tags/}" --draft=false --repo "${GITHUB_REPOSITORY}"
       - name: Delete old pre-releases and their tags
         env:
           GH_TOKEN: ${{ github.token }}
