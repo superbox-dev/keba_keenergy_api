@@ -1,10 +1,10 @@
 # KEBA KeEnergy API
 
 <!--start-home-->
-A Python wrapper for the KEBA KeEnergy API used by the Web HMI.
+A Python library for the API of the KEBA KeEnergy Web HMI.
 
-> **Note:** This is an unofficial community project. It is not affiliated with, endorsed by or supported by KEBA.
-> For support, open an [issue](https://github.com/superbox-dev/keba_keenergy_api/issues), do not contact KEBA.
+> **Note:** This is an unofficial library. It is not affiliated with or supported by KEBA or the manufacturer of your
+> heat pump. For support, open an [issue](https://github.com/superbox-dev/keba_keenergy_api/issues/new/choose).
 
 ![coverage-badge](https://raw.githubusercontent.com/superbox-dev/keba_keenergy_api/main/coverage-badge.svg)
 
@@ -15,26 +15,6 @@ A Python wrapper for the KEBA KeEnergy API used by the Web HMI.
 [workflow-ci]: https://github.com/superbox-dev/keba_keenergy_api/actions/workflows/ci.yml
 [typing-strict]: https://img.shields.io/badge/typing-strict-green.svg
 [code-ruff]: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v1.json
-
-<!--end-home-->
-
-## Donation
-
-<!--start-donation-->
-
-I put a lot of time into this project. If you like it, you can support me with a donation.
-
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)][sponsors]
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)][kofi]
-[![PayPal](https://img.shields.io/badge/PayPal-Donate-003087?style=for-the-badge&logo=paypal&logoColor=white)][paypal]
-
-[sponsors]: https://github.com/sponsors/superbox-dev
-[kofi]: https://ko-fi.com/superbox
-[paypal]: https://www.paypal.biz/superboxdev
-
-<!--end-donation-->
-
-<!--start-home-->
 
 ## Getting started
 
@@ -60,41 +40,49 @@ async def main():
 asyncio.run(main())
 ```
 
-See [Usage](https://superbox-dev.github.io/keba_keenergy_api/usage) for reading and writing multiple values
-and sharing a session, and [Migration](https://superbox-dev.github.io/keba_keenergy_api/migration) for upgrading
-from 2.x.
+See [Usage](https://superbox-dev.github.io/keba_keenergy_api/usage) for more values and a shared session, and
+[Migration](https://superbox-dev.github.io/keba_keenergy_api/migration) for the update from 2.x.
 
 ### ⚠️ Write warnings
 
-This is a low-level API that allows writing values outside the safe operating range.
-Improper use can damage heating systems and hardware. Always check `lower_limit` and `upper_limit` of a reading,
-and write values only as often as the Web HMI would, as frequent writes wear out the built-in flash memory.
-*Use at your own risk!* Read the full [write warnings](https://superbox-dev.github.io/keba_keenergy_api/usage#write-warnings)
-before writing values.
+Writing values outside the safe operating range can damage the heating system. Check `lower_limit` and `upper_limit`
+of a reading and write values only as often as the Web HMI does, frequent writes wear out the flash memory. *Use at
+your own risk!* Read the [write warnings](https://superbox-dev.github.io/keba_keenergy_api/usage#write-warnings) before
+you write values.
 
 <!--end-home-->
 
 ## Documentation
 
-Read the full API documentation on [superbox-dev.github.io/keba_keenergy_api](https://superbox-dev.github.io/keba_keenergy_api/).
+**[Read the documentation](https://superbox-dev.github.io/keba_keenergy_api/)** for usage, the API reference and errors.
 
 ## Changelog
 
-The changelog lives in the [CHANGELOG.md](CHANGELOG.md) document.
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+The [changelog](https://superbox-dev.github.io/keba_keenergy_api/changelog) lists the new features, changes and fixes of
+every release. Check it before you update.
 
 <!--start-contributing-->
 
-## Get Involved
+## Get involved
 
-The **KEBA KeEnergy API** is an open-source project and contributions are welcome. You can:
-
-- Report [issues](https://github.com/superbox-dev/keba_keenergy_api/issues/new/choose) or request new features
-- Improve documentation
-- Contribute code
-- Support the project by starring it on GitHub ⭐
+Found a bug or have an idea? [Open an issue](https://github.com/superbox-dev/keba_keenergy_api/issues/new/choose). Code
+is welcome too, the [contribution guide](https://superbox-dev.github.io/keba_keenergy_api/contributing) shows how to
+start.
 
 <!--end-contributing-->
 
-I'm happy about your contributions to the project!
-You can get started by reading the [CONTRIBUTING.md](CONTRIBUTING.md).
+## Donation
+
+<!--start-donation-->
+
+I put a lot of time into this project. If you like it, you can support me with a donation.
+
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)][sponsors]
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white)][kofi]
+[![PayPal](https://img.shields.io/badge/PayPal-Donate-003087?style=for-the-badge&logo=paypal&logoColor=white)][paypal]
+
+[sponsors]: https://github.com/sponsors/superbox-dev
+[kofi]: https://ko-fi.com/superbox
+[paypal]: https://www.paypal.biz/superboxdev
+
+<!--end-donation-->
