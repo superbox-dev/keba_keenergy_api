@@ -91,6 +91,9 @@ test = [
   "syrupy>=6.1.1",
 ]
 
+[tool.uv]
+exclude-newer = "7 days"
+
 [tool.setuptools]
 packages = ["keba_keenergy_api"]
 
