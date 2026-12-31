@@ -85,6 +85,7 @@ _WRITE_FALSE: Final = "0"
 _DEVICE_COUNT_ENDPOINTS: Final[Mapping[str, str]] = {
     "buffer_tank": "_NUMBER_OF_BUFFER_TANKS",
     "dhw_tank": "_NUMBER_OF_DHW_TANKS",
+    "external_heat_pump": "_NUMBER_OF_EXTERNAL_HEAT_PUMPS",
     "external_heat_source": "_NUMBER_OF_EXTERNAL_HEAT_SOURCES",
     "heat_pump": "_NUMBER_OF_HEAT_PUMPS",
     "heating_circuit": "_NUMBER_OF_HEATING_CIRCUITS",

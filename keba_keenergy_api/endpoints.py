@@ -41,6 +41,7 @@ from keba_keenergy_api.enums import DeviceType
 from keba_keenergy_api.enums import DHWTankOperatingMode
 from keba_keenergy_api.enums import ElectricalEnergyMeterType
 from keba_keenergy_api.enums import ExcessEnergyState
+from keba_keenergy_api.enums import ExternalHeatPumpOperatingMode
 from keba_keenergy_api.enums import ExternalHeatSourceOperatingMode
 from keba_keenergy_api.enums import HeatingCircuitOperatingMode
 from keba_keenergy_api.enums import HeatingCircuitRequest
@@ -213,6 +214,31 @@ class System(_DeviceTypeEnum, device_type=DeviceType.SYSTEM):
         value_type=int,
         display_precision=0,
     )
+    NUMBER_OF_ONE_E_MODULES = EndpointDefinition(
+        path="sParam.hmiRetainData.nrOfOneE",
+        value_type=int,
+        display_precision=0,
+    )
+    NUMBER_OF_POWER_WORLD_MODULES = EndpointDefinition(
+        path="sParam.hmiRetainData.nrOfPowerWorld",
+        value_type=int,
+        display_precision=0,
+    )
+    NUMBER_OF_PSD2_MODULES = EndpointDefinition(
+        path="sParam.hmiRetainData.nrOfPSD2",
+        value_type=int,
+        display_precision=0,
+    )
+    NUMBER_OF_REGO_5200_MODULES = EndpointDefinition(
+        path="sParam.hmiRetainData.nrOfRego5200",
+        value_type=int,
+        display_precision=0,
+    )
+    NUMBER_OF_SUNRAIN_MODULES = EndpointDefinition(
+        path="sParam.hmiRetainData.nrOfSunrain",
+        value_type=int,
+        display_precision=0,
+    )
     _NUMBER_OF_BUFFER_TANKS = EndpointDefinition(
         path="sParam.options.systemNumberOfBuffers",
         value_type=int,
@@ -240,6 +266,11 @@ class System(_DeviceTypeEnum, device_type=DeviceType.SYSTEM):
     )
     _NUMBER_OF_EXTERNAL_HEAT_SOURCES = EndpointDefinition(
         path="sParam.options.systemNumberOfExtHeatSources",
+        value_type=int,
+        display_precision=0,
+    )
+    _NUMBER_OF_EXTERNAL_HEAT_PUMPS = EndpointDefinition(
+        path="sParam.options.systemNumberOfExtHeatPumps",
         value_type=int,
         display_precision=0,
     )
@@ -1822,6 +1853,202 @@ class ExternalHeatSource(_DeviceTypeEnum, device_type=DeviceType.EXTERNAL_HEAT_S
     )
 
 
+class ExternalHeatPump(_DeviceTypeEnum, device_type=DeviceType.EXTERNAL_HEAT_PUMP):
+    """Endpoints of an external heat pump, without the values of its Modbus driver (``sIOModule``)."""
+
+    NAME = EndpointDefinition(
+        path="sParam.extHeatPump[%s].param.name",
+        value_type=str,
+    )
+    HAS_ACTIVE_COOLING = EndpointDefinition(
+        path="sParam.options.extHeatPump[%s].hasActiveCooling",
+        value_type=bool,
+    )
+    HAS_PASSIVE_COOLING = EndpointDefinition(
+        path="sParam.options.extHeatPump[%s].hasPassiveCooling",
+        value_type=bool,
+    )
+    HEAT_METER_TYPE = EndpointDefinition(
+        path="sParam.options.extHeatPump[%s].HeatMeter.type",
+        value_type=HeatMeterType,
+    )
+    OPERATING_MODE = EndpointDefinition(
+        path="sParam.extHeatPump[%s].param.operatingMode",
+        value_type=ExternalHeatPumpOperatingMode,
+        message_id="sParam.extHeatPump[%s]",
+    )
+    MIN_FLOW_TEMPERATURE = EndpointDefinition(
+        path="sParam.extHeatPump[%s].param.flowTempMin.value",
+        value_type=float,
+        raw_unit=_CELSIUS,
+        display_precision=1,
+    )
+    MAX_FLOW_TEMPERATURE = EndpointDefinition(
+        path="sParam.extHeatPump[%s].param.flowTempMax.value",
+        value_type=float,
+        raw_unit=_CELSIUS,
+        display_precision=1,
+    )
+    NOMINAL_THERMAL_POWER = EndpointDefinition(
+        path="sParam.extHeatPump[%s].param.nominalPower",
+        value_type=float,
+        raw_unit=_WATT,
+        display_unit=_KILOWATT,
+        display_factor=_WATT_TO_KILOWATT,
+        display_precision=1,
+    )
+    NOMINAL_ELECTRICAL_POWER = EndpointDefinition(
+        path="sParam.extHeatPump[%s].param.nominalConsumption",
+        value_type=float,
+        raw_unit=_WATT,
+        display_unit=_KILOWATT,
+        display_factor=_WATT_TO_KILOWATT,
+        display_precision=1,
+    )
+    HEATING_REQUEST = EndpointDefinition(
+        path="sParam.extHeatPump[%s].values.heatRequest",
+        value_type=bool,
+        message_id="sParam.extHeatPump[%s]",
+    )
+    COOLING_REQUEST = EndpointDefinition(
+        path="sParam.extHeatPump[%s].values.coolRequest",
+        value_type=bool,
+        message_id="sParam.extHeatPump[%s]",
+    )
+    TARGET_TEMPERATURE = EndpointDefinition(
+        path="sParam.extHeatPump[%s].values.setTemp",
+        value_type=float,
+        raw_unit=_CELSIUS,
+        message_id="sParam.extHeatPump[%s]",
+    )
+    TARGET_FLOW_TEMPERATURE_SIGNAL = EndpointDefinition(
+        path="sParam.extHeatPump[%s].SetFlowTemp.values.setValueScaled",
+        value_type=float,
+        display_unit=_PERCENT,
+        display_factor=_RATIO_TO_PERCENT,
+        display_precision=0,
+        message_id="sParam.extHeatPump[%s].SetFlowTemp",
+    )
+    FLOW_TEMPERATURE = EndpointDefinition(
+        path="sParam.extHeatPump[%s].TempFlow.values.actValue",
+        value_type=float,
+        raw_unit=_CELSIUS,
+        message_id="sParam.extHeatPump[%s].TempFlow",
+    )
+    SOURCE_OUTLET_TEMPERATURE = EndpointDefinition(
+        path="sParam.extHeatPump[%s].TempSourceOut.values.actValue",
+        value_type=float,
+        raw_unit=_CELSIUS,
+        message_id="sParam.extHeatPump[%s].TempSourceOut",
+    )
+    USE_EXCESS_ENERGY = EndpointDefinition(
+        path="sParam.extHeatPump[%s].param.supportExcessEnergy",
+        value_type=bool,
+    )
+    EXCESS_ENERGY_MIN_RUNTIME = EndpointDefinition(
+        path="sParam.extHeatPump[%s].param.minRunTimeExcessEnergy",
+        value_type=int,
+        raw_unit=_SECOND,
+        display_unit=_MINUTE,
+        display_factor=_SECOND_TO_MINUTE,
+        display_precision=0,
+    )
+    EXCESS_ENERGY_ACTIVE = EndpointDefinition(
+        path="sParam.extHeatPump[%s].values.consumingExcessEnergy",
+        value_type=bool,
+    )
+    OPERATING_TIME = EndpointDefinition(
+        path="sParam.extHeatPump[%s].SetFlowTemp.operationalData.operationalTimeS",
+        value_type=int,
+        raw_unit=_SECOND,
+        display_unit=_HOUR,
+        display_factor=_SECOND_TO_HOUR,
+        display_precision=0,
+        message_id="sParam.extHeatPump[%s].SetFlowTemp",
+    )
+    MAX_RUNTIME = EndpointDefinition(
+        path="sParam.extHeatPump[%s].SetFlowTemp.operationalData.maxRunTimeS",
+        value_type=int,
+        raw_unit=_SECOND,
+        display_unit=_HOUR,
+        display_factor=_SECOND_TO_HOUR,
+        display_precision=1,
+        message_id="sParam.extHeatPump[%s].SetFlowTemp",
+    )
+    ACTIVATION_COUNTER = EndpointDefinition(
+        path="sParam.extHeatPump[%s].SetFlowTemp.operationalData.activationCounter",
+        value_type=int,
+        display_precision=0,
+        message_id="sParam.extHeatPump[%s].SetFlowTemp",
+    )
+    FAILURE = EndpointDefinition(
+        path="sParam.extHeatPump[%s].values.failure",
+        value_type=bool,
+        message_id="sParam.extHeatPump[%s]",
+    )
+
+    CASCADE_STATE = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].values.state",
+        value_type=CascadeState,
+    )
+    CASCADE_POWER_LEVEL = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].values.actPowerScaled",
+        value_type=float,
+        display_unit=_PERCENT,
+        display_factor=_RATIO_TO_PERCENT,
+        display_precision=0,
+    )
+    CASCADE_PRIORITY = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.priority",
+        value_type=int,
+        display_precision=0,
+    )
+    USE_CASCADE_MODE_PRIORITIES = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.useModePriorities",
+        value_type=bool,
+    )
+    CASCADE_COOLING_PRIORITY = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.priorityCool",
+        value_type=int,
+        display_precision=0,
+    )
+    CASCADE_DHW_PRIORITY = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.priorityDHW",
+        value_type=int,
+        display_precision=0,
+    )
+    USE_CASCADE_DHW_HEATING = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.domesticHWheatup",
+        value_type=bool,
+    )
+    CASCADE_LOCKED = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.isLocked",
+        value_type=bool,
+    )
+    CASCADE_FORCED_ACTIVATION = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.isForced",
+        value_type=bool,
+    )
+    CASCADE_STARTUP_TIME = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.startupTimeS",
+        value_type=int,
+        raw_unit=_SECOND,
+        display_precision=0,
+    )
+    CASCADE_POST_RUN_TIME = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.cooldownTimeS",
+        value_type=int,
+        raw_unit=_SECOND,
+        display_precision=0,
+    )
+    CASCADE_SOURCE_FLUSH_TIME = EndpointDefinition(
+        path="sParam.cascade.extHeatPump[%s].param.sourceFlushTimeS",
+        value_type=int,
+        raw_unit=_SECOND,
+        display_precision=0,
+    )
+
+
 class Cascade(_DeviceTypeEnum, device_type=DeviceType.CASCADE):
     """Endpoints of the cascade, which distributes the power to the heat pumps and external heat sources.
 
@@ -2239,6 +2466,7 @@ type Endpoint = (
     BufferTank
     | Cascade
     | DHWTank
+    | ExternalHeatPump
     | ExternalHeatSource
     | HeatingCircuit
     | HeatPump

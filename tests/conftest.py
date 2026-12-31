@@ -50,6 +50,7 @@ def counts() -> DeviceCounts:
     return DeviceCounts(
         buffer_tank=0,
         dhw_tank=1,
+        external_heat_pump=1,
         external_heat_source=1,
         heat_pump=1,
         heating_circuit=2,

@@ -87,6 +87,7 @@ DEVICE_COUNTS_RESPONSE: Final = [
     for name, value in (
         ("Buffers", "0"),
         ("HotWaterTanks", "1"),
+        ("ExtHeatPumps", "1"),
         ("ExtHeatSources", "1"),
         ("HeatPumps", "1"),
         ("HeatingCircuits", "2"),
@@ -99,6 +100,7 @@ DEVICE_COUNTS_RESPONSE: Final = [
 FILTER_COUNTS: Final = DeviceCounts(
     buffer_tank=0,
     dhw_tank=0,
+    external_heat_pump=0,
     external_heat_source=0,
     heat_pump=1,
     heating_circuit=2,

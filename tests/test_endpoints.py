@@ -14,6 +14,7 @@ from keba_keenergy_api.endpoints import Cascade
 from keba_keenergy_api.endpoints import DHWTank
 from keba_keenergy_api.endpoints import Endpoint
 from keba_keenergy_api.endpoints import EndpointDefinition
+from keba_keenergy_api.endpoints import ExternalHeatPump
 from keba_keenergy_api.endpoints import ExternalHeatSource
 from keba_keenergy_api.endpoints import HeatingCircuit
 from keba_keenergy_api.endpoints import HeatPump
@@ -55,6 +56,7 @@ def test_endpoints(snapshot: SnapshotAssertion) -> None:
         (BufferTank, DeviceType.BUFFER_TANK),
         (Cascade, DeviceType.CASCADE),
         (DHWTank, DeviceType.DHW_TANK),
+        (ExternalHeatPump, DeviceType.EXTERNAL_HEAT_PUMP),
         (ExternalHeatSource, DeviceType.EXTERNAL_HEAT_SOURCE),
         (HeatingCircuit, DeviceType.HEATING_CIRCUIT),
         (HeatPump, DeviceType.HEAT_PUMP),
@@ -102,8 +104,20 @@ def test_endpoint_writable() -> None:
         (HeatPump.COP, (None, None, 1.0, 2)),
         (System.OUTDOOR_TEMPERATURE, ("°C", "°C", 1.0, 1)),
         (System.OPERATING_MODE, (None, None, 1.0, None)),
+        (ExternalHeatPump.NOMINAL_THERMAL_POWER, ("W", "kW", 0.001, 1)),
+        (ExternalHeatPump.MAX_RUNTIME, ("s", "h", 1 / 3600, 1)),
+        (ExternalHeatPump.FLOW_TEMPERATURE, ("°C", "°C", 1.0, None)),
     ],
-    ids=["ratio_as_percent", "watt_as_kilowatt", "without_unit", "unit_unchanged", "enum"],
+    ids=[
+        "ratio_as_percent",
+        "watt_as_kilowatt",
+        "without_unit",
+        "unit_unchanged",
+        "enum",
+        "external_heat_pump_watt_as_kilowatt",
+        "external_heat_pump_seconds_as_hours",
+        "external_heat_pump_without_format",
+    ],
 )
 def test_endpoint_display(endpoint: Endpoint, expected: tuple[str | None, str | None, float, int | None]) -> None:
     """Test the display unit, factor and precision of the Web HMI, the display unit defaults to the unit."""

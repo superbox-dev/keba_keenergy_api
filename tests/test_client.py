@@ -22,11 +22,13 @@ from keba_keenergy_api.client import KebaKeEnergyAPI
 from keba_keenergy_api.endpoints import BufferTank
 from keba_keenergy_api.endpoints import DHWTank
 from keba_keenergy_api.endpoints import Endpoint
+from keba_keenergy_api.endpoints import ExternalHeatPump
 from keba_keenergy_api.endpoints import HeatingCircuit
 from keba_keenergy_api.endpoints import HeatPump
 from keba_keenergy_api.endpoints import SolarCircuit
 from keba_keenergy_api.endpoints import System
 from keba_keenergy_api.enums import BufferTankOperatingMode
+from keba_keenergy_api.enums import ExternalHeatPumpOperatingMode
 from keba_keenergy_api.enums import HeatingCircuitOperatingMode
 from keba_keenergy_api.enums import HeatPumpSubState
 from keba_keenergy_api.enums import MessageIdKind
@@ -489,6 +491,24 @@ async def test_read_without_variables(client: KebaKeEnergyAPI, mock_api: aioresp
     """Test that `read()` sends no request if no device of the endpoints is installed."""
     assert await client.read([BufferTank.TOP_TEMPERATURE], counts=counts) == {BufferTank.TOP_TEMPERATURE: []}
     mock_api.assert_not_called()
+
+
+async def test_read_external_heat_pump(
+    client: KebaKeEnergyAPI,
+    mock_api: aioresponses,
+    counts: DeviceCounts,
+    sent_requests: SentRequests,
+) -> None:
+    """Test that `read()` reads an endpoint of the installed external heat pump with its device index."""
+    mock_api.post(READ_URL, payload=[{"name": "mocked-name", "value": "1"}])
+
+    readings: Readings = await client.read([ExternalHeatPump.OPERATING_MODE], counts=counts, limits="none")
+
+    assert readings[ExternalHeatPump.OPERATING_MODE][0].value is ExternalHeatPumpOperatingMode.ON
+    assert sent_requests(mock_api)[0]["data"] == [
+        {"name": "APPL.CtrlAppl.sParam.extHeatPump[0].param.operatingMode", "attr": "0"},
+    ]
+    await client.close()
 
 
 @pytest.mark.parametrize(

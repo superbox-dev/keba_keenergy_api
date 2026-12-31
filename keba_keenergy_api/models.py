@@ -88,6 +88,7 @@ class DeviceCounts:
 
     buffer_tank: int
     dhw_tank: int
+    external_heat_pump: int
     external_heat_source: int
     heat_pump: int
     heating_circuit: int

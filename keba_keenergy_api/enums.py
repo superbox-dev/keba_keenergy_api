@@ -31,6 +31,7 @@ class DeviceType(StrEnum):
     BUFFER_TANK = "buffer_tank"
     CASCADE = "cascade"
     DHW_TANK = "dhw_tank"
+    EXTERNAL_HEAT_PUMP = "external_heat_pump"
     EXTERNAL_HEAT_SOURCE = "external_heat_source"
     HEATING_CIRCUIT = "heating_circuit"
     HEAT_PUMP = "heat_pump"
@@ -284,6 +285,13 @@ class CascadeState(_BaseEnum):
     EMERGENCY_COOLING = 5
     NOT_AVAILABLE = 6
     DHW_HEATING = 7
+
+
+class ExternalHeatPumpOperatingMode(_BaseEnum):
+    """Operating modes of an external heat pump (Off, On)."""
+
+    OFF = 0
+    ON = 1
 
 
 class ExternalHeatSourceOperatingMode(_BaseEnum):

@@ -2291,6 +2291,10 @@
         }),
         dict({
           'attr': '0',
+          'name': 'APPL.CtrlAppl.sParam.options.systemNumberOfExtHeatPumps',
+        }),
+        dict({
+          'attr': '0',
           'name': 'APPL.CtrlAppl.sParam.options.systemNumberOfExtHeatSources',
         }),
         dict({

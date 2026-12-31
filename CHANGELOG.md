@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added the device type `ExternalHeatPump` and `DeviceCounts.external_heat_pump` ([Issue #169][issue-169])
+- Added the counts of the Modbus modules of external heat pumps to `System` ([Issue #169][issue-169])
+
+[issue-169]: https://github.com/superbox-dev/keba_keenergy_api/issues/169
+
 <!--start-->
 
 ## [3.1.2] - 2026-11-14
