@@ -90,8 +90,9 @@ jobs:
   security:
     name: Audit packages
     runs-on: ubuntu-latest
-    # New findings come without a change of the code, so only the nightly run fails because of them. Pushes,
-    # pull requests and releases show them in the log of the step.
+    # New findings come without a change of the code, so only the nightly run fails because of them, and only if an
+    # update of the lock file fixes them. Findings without a fix, pushes, pull requests and releases only show
+    # warnings.
     needs: configure
     strategy:
       fail-fast: False
@@ -108,12 +109,12 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Audit python packages
         continue-on-error: ${{ github.event_name != 'schedule' }}
-        run: uv audit
+        run: ./scripts/audit.sh uv
       - name: Audit npm packages
-        if: strategy.job-index == 0
+        # Also runs if the audit of the Python packages failed.
+        if: ${{ strategy.job-index == 0 && !cancelled() }}
         continue-on-error: ${{ github.event_name != 'schedule' }}
-        working-directory: website
-        run: npm audit --omit=dev --audit-level=high
+        run: ./scripts/audit.sh npm website
 
   tests:
     name: Tests
