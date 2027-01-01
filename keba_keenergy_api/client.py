@@ -1,4 +1,4 @@
-# Copyright 2023-2026 Michael Hacker
+# Copyright 2023-2027 Michael Hacker
 # SPDX-License-Identifier: Apache-2.0
 
 """Asynchronous client for the KEBA KeEnergy Web HMI API."""
@@ -239,29 +239,53 @@ class KebaKeEnergyAPI:
     async def get_device_counts(self) -> DeviceCounts:
         """Return the number of installed devices per device type.
 
-        They are read from the control unit on the first call only.
+        They are read from the control unit on the first call only. A count the control unit doesn't know, e.g. on an
+        older firmware, is ``0``.
 
         Returns
         -------
         DeviceCounts
             The number of installed devices, e.g. heat pumps and heating circuits.
 
+        Raises
+        ------
+        APIError
+            The request failed for another reason than an unknown count.
+
         """
         if self._device_counts is None:
-            response: _Response = await self._post(
-                _READ_WRITE_VARS,
-                [
-                    _ReadPayload(name=System[endpoint].value.variable, attr="0")
-                    for endpoint in _DEVICE_COUNT_ENDPOINTS.values()
-                ],
+            names: list[str] = [System[endpoint].value.variable for endpoint in _DEVICE_COUNT_ENDPOINTS.values()]
+            supported: list[str]
+            response: _Response
+            supported, response = await self._read_supported(names)
+            values: dict[str, int] = {name: int(item["value"]) for name, item in zip(supported, response, strict=True)}
+            self._device_counts = DeviceCounts(
+                **{key: values.get(name, 0) for key, name in zip(_DEVICE_COUNT_ENDPOINTS, names, strict=True)}
             )
 
-            counts: dict[str, int] = {
-                key: int(item["value"]) for key, item in zip(_DEVICE_COUNT_ENDPOINTS, response, strict=True)
-            }
-            self._device_counts = DeviceCounts(**counts)
-
         return self._device_counts
+
+    async def _read_supported(self, names: list[str], /) -> tuple[list[str], _Response]:
+        """Read the variables with one request, a variable the Web HMI rejects is left out and the request sent again.
+
+        A rejected variable that was not requested is raised.
+
+        Returns
+        -------
+        tuple[list[str], _Response]
+            The variables the Web HMI knows and the response, in the order of the variables.
+
+        """
+        remaining: list[str] = list(names)
+
+        while True:
+            try:
+                return remaining, await self._read_payload([_ReadPayload(name=name, attr="0") for name in remaining])
+            except UnsupportedVariableError as error:
+                if error.variable not in remaining:
+                    raise
+
+                remaining.remove(error.variable)
 
     async def _post(self, endpoint: str, payload: _Payload | None = None, /) -> _Response:
         """Send a POST request to the Web HMI and return the JSON response as a list.
@@ -971,25 +995,14 @@ class KebaKeEnergyAPI:
             for endpoint in endpoints
         }
         # A variable that is requested more than once is checked once.
-        remaining: list[str] = list(dict.fromkeys(name for section_names in names.values() for name in section_names))
-        unsupported: set[str] = set()
-
-        while remaining:
-            try:
-                await self._read_payload([_ReadPayload(name=name, attr="0") for name in remaining])
-            except UnsupportedVariableError as error:
-                if error.variable not in remaining:
-                    raise
-
-                unsupported.add(error.variable)
-                remaining.remove(error.variable)
-            else:
-                break
+        requested: list[str] = list(dict.fromkeys(name for section_names in names.values() for name in section_names))
+        supported: list[str]
+        supported, _ = await self._read_supported(requested)
 
         return [
             endpoint
             for endpoint, section_names in names.items()
-            if section_names and unsupported.isdisjoint(section_names)
+            if section_names and set(section_names).issubset(supported)
         ]
 
     async def get_curve_table_names(self) -> tuple[str, ...]:

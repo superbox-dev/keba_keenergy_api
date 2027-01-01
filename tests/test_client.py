@@ -1,9 +1,10 @@
-# Copyright 2023-2026 Michael Hacker
+# Copyright 2023-2027 Michael Hacker
 # SPDX-License-Identifier: Apache-2.0
 
 """Tests for the `KebaKeEnergyAPI` client."""
 
 import json
+from dataclasses import replace
 from typing import TYPE_CHECKING
 from typing import Any
 from unittest.mock import patch
@@ -338,6 +339,29 @@ async def test_get_device_counts(client: KebaKeEnergyAPI, mock_api: aioresponses
     assert await client.get_device_counts() == counts
 
     mock_api.assert_called_once()
+    await client.close()
+
+
+async def test_get_device_counts_unknown_count(
+    client: KebaKeEnergyAPI, mock_api: aioresponses, counts: DeviceCounts, sent_requests: SentRequests
+) -> None:
+    """Test that a count the control unit doesn't know is left out of the request again and is ``0``."""
+    variable: str = "APPL.CtrlAppl.sParam.options.systemNumberOfExtHeatPumps"
+    mock_api.post(
+        READ_URL,
+        status=500,
+        body=json.dumps({"developerMessage": f"Reading variable: {variable} failed (-1)", "status": 500}),
+    )
+    mock_api.post(READ_URL, payload=[item for item in DEVICE_COUNTS_RESPONSE if item["name"] != variable])
+
+    assert await client.get_device_counts() == replace(counts, external_heat_pump=0)
+
+    names: list[str] = [item["name"] for item in DEVICE_COUNTS_RESPONSE]
+    assert [[item["name"] for item in request["data"]] for request in sent_requests(mock_api)] == [
+        names,
+        [name for name in names if name != variable],
+    ]
+
     await client.close()
 
 
